@@ -139,21 +139,74 @@ export default function AdminPage() {
     const fd = new FormData(form);
     if (!fd.get("file")) { setUploadMsg("Select a PDF file."); return; }
     setUploading(true);
-    setUploadMsg("");
+    setUploadMsg("Extracting PDF text & saving chunks…");
     try {
       const res = await fetch("/api/documents/upload", {
         method: "POST",
         headers,
         body: fd,
       });
-      const json = await res.json() as { ok?: boolean; chunks?: number; pages?: number; error?: string };
-      if (json.ok) {
-        setUploadMsg(`✓ Uploaded — ${json.chunks} chunks, ${json.pages} pages`);
-        form.reset();
-        fetchAll();
-      } else {
-        setUploadMsg(`Error: ${json.error}`);
+      const rawText = await res.text();
+      let json: { ok?: boolean; documentId?: string; chunks?: number; pages?: number; error?: string };
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        setUploadMsg(`Upload failed (${res.status}): ${rawText.slice(0, 120)}`);
+        return;
       }
+
+      if (!json.ok || !json.documentId) {
+        setUploadMsg(`Error: ${json.error ?? "Upload failed"}`);
+        return;
+      }
+
+      const totalChunks = json.chunks ?? 0;
+      const totalPages = json.pages ?? 0;
+      setUploadMsg(`Extracted ${totalChunks} chunks (${totalPages} pages). Embedding…`);
+
+      let done = false;
+      while (!done) {
+        const embedRes = await fetch("/api/documents/embed", {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ documentId: json.documentId, batchSize: 10 }),
+        });
+        const embedText = await embedRes.text();
+        let embedJson: {
+          ok?: boolean;
+          done?: boolean;
+          embedded?: number;
+          total?: number;
+          rateLimited?: boolean;
+          retryAfterSec?: number;
+          error?: string;
+        };
+        try {
+          embedJson = JSON.parse(embedText);
+        } catch {
+          setUploadMsg(`Embedding failed (${embedRes.status}): ${embedText.slice(0, 120)}`);
+          return;
+        }
+
+        if (embedRes.status === 429 && embedJson.rateLimited) {
+          const waitSec = embedJson.retryAfterSec ?? 20;
+          setUploadMsg(`Gemini free-tier pause — waiting ${waitSec}s before next batch…`);
+          await new Promise((r) => setTimeout(r, waitSec * 1000));
+          continue;
+        }
+
+        if (!embedRes.ok || !embedJson.ok) {
+          setUploadMsg(`Error: ${embedJson.error ?? "Embedding failed"}`);
+          return;
+        }
+
+        setUploadMsg(`Embedding chunks: ${embedJson.embedded ?? 0} / ${embedJson.total ?? totalChunks}…`);
+        done = Boolean(embedJson.done);
+      }
+
+      setUploadMsg(`✓ Indexed — ${totalChunks} chunks, ${totalPages} pages`);
+      form.reset();
+      fetchAll();
     } catch (err) {
       setUploadMsg(`Upload failed: ${String(err)}`);
     } finally {

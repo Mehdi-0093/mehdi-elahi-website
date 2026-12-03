@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chunkText } from "@/lib/chunker";
-import { embedBatch } from "@/lib/openai";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -118,27 +117,17 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: "No text extracted" }, { status: 422 });
     }
 
-    // Batch embed in smaller groups to stay under Gemini free-tier 30k TPM limit
-    const BATCH = 10;
-    const allEmbeddings: number[][] = [];
-    for (let i = 0; i < chunks.length; i += BATCH) {
-      const batch = chunks.slice(i, i + BATCH).map((c) => c.content);
-      const embeddings = await embedBatch(batch);
-      allEmbeddings.push(...embeddings);
-    }
-
-    // Insert chunks
-    const rows = chunks.map((c, i) => ({
+    // Insert chunks without embeddings first; /api/documents/embed fills them in batches
+    const rows = chunks.map((c) => ({
       document_id: doc.id,
       chunk_index: c.chunkIndex,
       content: c.content,
       token_count: c.tokenCount,
       section_title: c.sectionTitle,
       page_number: c.pageNumber,
-      embedding: JSON.stringify(allEmbeddings[i]),
+      embedding: null,
     }));
 
-    // Insert chunks in small batches to avoid payload limits
     const INSERT_BATCH = 25;
     for (let i = 0; i < rows.length; i += INSERT_BATCH) {
       const { error: chunkError } = await supabase
@@ -153,10 +142,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Mark ready
     await supabase
       .from("rag_documents")
-      .update({ status: "ready", chunk_count: chunks.length, page_count: pageCount })
+      .update({ chunk_count: chunks.length, page_count: pageCount })
       .eq("id", doc.id);
 
     return Response.json({
