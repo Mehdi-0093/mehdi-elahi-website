@@ -104,7 +104,8 @@ export async function POST(req: NextRequest) {
     const { extractText, getDocumentProxy } = await import("unpdf");
     const pdf = await getDocumentProxy(new Uint8Array(buffer));
     const { totalPages, text } = await extractText(pdf, { mergePages: false });
-    const rawText = Array.isArray(text) ? text.join("\n\n") : String(text);
+    const rawText = (Array.isArray(text) ? text.join("\n\n") : String(text))
+      .replace(/\u0000/g, "");
     const pageCount = totalPages ?? 0;
 
     const chunks = chunkText(rawText);
@@ -137,8 +138,20 @@ export async function POST(req: NextRequest) {
       embedding: JSON.stringify(allEmbeddings[i]),
     }));
 
-    const { error: chunkError } = await supabase.from("rag_chunks").insert(rows);
-    if (chunkError) throw chunkError;
+    // Insert chunks in small batches to avoid payload limits
+    const INSERT_BATCH = 25;
+    for (let i = 0; i < rows.length; i += INSERT_BATCH) {
+      const { error: chunkError } = await supabase
+        .from("rag_chunks")
+        .insert(rows.slice(i, i + INSERT_BATCH));
+      if (chunkError) {
+        throw new Error(
+          [chunkError.code, chunkError.message, chunkError.details]
+            .filter(Boolean)
+            .join(" — ")
+        );
+      }
+    }
 
     // Mark ready
     await supabase
@@ -153,7 +166,12 @@ export async function POST(req: NextRequest) {
       pages: pageCount,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg =
+      err instanceof Error
+        ? err.message
+        : typeof err === "object" && err !== null && "message" in err
+        ? String((err as { message: unknown }).message)
+        : JSON.stringify(err);
     console.error("[ingest] error:", msg);
     await supabase
       .from("rag_documents")
