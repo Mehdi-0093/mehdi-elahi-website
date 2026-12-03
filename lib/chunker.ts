@@ -6,8 +6,8 @@ export interface TextChunk {
   tokenCount: number;
 }
 
-const CHUNK_CHARS = 1400;
-const OVERLAP_CHARS = 200;
+const CHUNK_CHARS = 2800;
+const OVERLAP_CHARS = 300;
 
 const HEADING_RE =
   /^(\d+\.?\d*\.?\s+[A-Z]|[IVX]+\.\s+|[A-Z][A-Z\s]{3,}$|#+\s|Abstract|Introduction|Conclusion|References|Related Work|Background|Methodology|Experiments?|Results?|Discussion|Evaluation)/;

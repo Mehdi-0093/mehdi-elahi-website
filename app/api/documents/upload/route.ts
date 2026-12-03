@@ -4,6 +4,7 @@ import { chunkText } from "@/lib/chunker";
 import { embedBatch } from "@/lib/openai";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 function requireAdmin(req: NextRequest): boolean {
   const secret = process.env.ADMIN_SECRET;
