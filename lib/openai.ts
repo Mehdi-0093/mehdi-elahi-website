@@ -1,18 +1,34 @@
 import OpenAI from "openai";
 
-const MODEL = process.env.OPENAI_MODEL ?? "gpt-4o";
-const EMBEDDING_MODEL =
-  process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
+const GEMINI_BASE_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai/";
+
+const useGemini = Boolean(process.env.GEMINI_API_KEY);
+
+const MODEL = useGemini
+  ? (process.env.GEMINI_MODEL ?? "gemini-2.5-flash")
+  : (process.env.OPENAI_MODEL ?? "gpt-4o");
+
+const EMBEDDING_MODEL = useGemini
+  ? (process.env.GEMINI_EMBEDDING_MODEL ?? "gemini-embedding-001")
+  : (process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small");
+
 const EMBEDDING_DIMS = 1536;
 
 let _client: OpenAI | null = null;
 
 export function getOpenAI(): OpenAI {
   if (!_client) {
-    if (!process.env.OPENAI_API_KEY) {
-      throw new Error("OPENAI_API_KEY is not set");
+    if (process.env.GEMINI_API_KEY) {
+      _client = new OpenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        baseURL: GEMINI_BASE_URL,
+      });
+    } else if (process.env.OPENAI_API_KEY) {
+      _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    } else {
+      throw new Error("GEMINI_API_KEY (or OPENAI_API_KEY) is not set");
     }
-    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   }
   return _client;
 }
