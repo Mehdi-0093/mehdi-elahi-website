@@ -117,8 +117,8 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: "No text extracted" }, { status: 422 });
     }
 
-    // Batch embed (OpenAI allows up to 2048 inputs per call)
-    const BATCH = 50;
+    // Batch embed in smaller groups to stay under Gemini free-tier 30k TPM limit
+    const BATCH = 10;
     const allEmbeddings: number[][] = [];
     for (let i = 0; i < chunks.length; i += BATCH) {
       const batch = chunks.slice(i, i + BATCH).map((c) => c.content);
