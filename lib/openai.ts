@@ -6,7 +6,7 @@ const GEMINI_BASE_URL =
 const useGemini = Boolean(process.env.GEMINI_API_KEY);
 
 const MODEL = useGemini
-  ? (process.env.GEMINI_MODEL ?? "gemini-2.5-flash")
+  ? (process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite")
   : (process.env.OPENAI_MODEL ?? "gpt-4o");
 
 const EMBEDDING_MODEL = useGemini
