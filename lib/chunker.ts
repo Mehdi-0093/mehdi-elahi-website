@@ -17,6 +17,15 @@ function isHeading(text: string): boolean {
   return t.length < 120 && HEADING_RE.test(t);
 }
 
+function sanitizeUnicode(s: string): string {
+  return s
+    .replace(/\u0000/g, "")
+    .replace(
+      /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+      ""
+    );
+}
+
 function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
@@ -55,17 +64,17 @@ export function chunkText(text: string): TextChunk[] {
   let chunkIndex = 0;
 
   const flush = () => {
-    const content = buffer.trim();
+    const content = sanitizeUnicode(buffer).trim();
     if (content.length < 60) return;
     chunks.push({
       content,
       chunkIndex: chunkIndex++,
-      sectionTitle: currentSection,
+      sectionTitle: sanitizeUnicode(currentSection),
       pageNumber: null,
       tokenCount: estimateTokens(content),
     });
     // carry overlap into next chunk
-    buffer = content.slice(-OVERLAP_CHARS);
+    buffer = sanitizeUnicode(content.slice(-OVERLAP_CHARS));
   };
 
   for (const para of paragraphs) {
