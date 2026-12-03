@@ -25,6 +25,7 @@
     "react-hook-form": "^7.79.0",
     "resend": "^6.12.4",
     "tailwind-merge": "^3.6.0",
+    "unpdf": "^2.2.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {

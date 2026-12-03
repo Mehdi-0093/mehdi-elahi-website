@@ -1,7 +1,4 @@
 import type { NextRequest } from "next/server";
-import { tmpdir } from "os";
-import { join } from "path";
-import { writeFile, unlink } from "fs/promises";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chunkText } from "@/lib/chunker";
 import { embedBatch } from "@/lib/openai";
@@ -94,20 +91,20 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (docError || !doc) {
-    return Response.json({ error: "Failed to create document record" }, { status: 500 });
+    console.error("[upload] docError:", docError);
+    return Response.json(
+      { error: `Failed to create document record: ${docError?.message ?? "unknown error"}` },
+      { status: 500 }
+    );
   }
 
   // ── Extract text and embed ────────────────────────────────────────────────
-  const tmpPath = join(tmpdir(), `rag-upload-${Date.now()}.pdf`);
   try {
-    // pdf-parse v2 requires a file:// URL; write to a temp file
-    await writeFile(tmpPath, buffer);
-    const { PDFParse } = await import("pdf-parse");
-    const fileUrl = `file://${tmpPath.replace(/\\/g, "/")}`;
-    const parser = new PDFParse({ url: fileUrl });
-    const parsed = await parser.getText();
-    const rawText = parsed.text as string;
-    const pageCount = (parsed.total as number) ?? 0;
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(buffer));
+    const { totalPages, text } = await extractText(pdf, { mergePages: false });
+    const rawText = Array.isArray(text) ? text.join("\n\n") : String(text);
+    const pageCount = totalPages ?? 0;
 
     const chunks = chunkText(rawText);
 
@@ -162,7 +159,5 @@ export async function POST(req: NextRequest) {
       .update({ status: "error", error_msg: msg })
       .eq("id", doc.id);
     return Response.json({ error: `Ingestion failed: ${msg}` }, { status: 500 });
-  } finally {
-    await unlink(tmpPath).catch(() => {});
   }
 }

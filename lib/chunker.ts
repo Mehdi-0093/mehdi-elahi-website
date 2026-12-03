@@ -21,11 +21,33 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
+function splitOversized(text: string, maxLen: number): string[] {
+  if (text.length <= maxLen) return [text];
+  const parts: string[] = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + maxLen, text.length);
+    if (end < text.length) {
+      const sentenceEnd = text.lastIndexOf(". ", end);
+      const spaceEnd = text.lastIndexOf(" ", end);
+      if (sentenceEnd > start + maxLen * 0.5) {
+        end = sentenceEnd + 1;
+      } else if (spaceEnd > start + maxLen * 0.5) {
+        end = spaceEnd;
+      }
+    }
+    parts.push(text.slice(start, end).trim());
+    start = end;
+  }
+  return parts.filter((p) => p.length > 0);
+}
+
 export function chunkText(text: string): TextChunk[] {
   const paragraphs = text
     .split(/\n{2,}/)
     .map((p) => p.replace(/\n/g, " ").trim())
-    .filter((p) => p.length > 30);
+    .filter((p) => p.length > 30)
+    .flatMap((p) => splitOversized(p, CHUNK_CHARS));
 
   const chunks: TextChunk[] = [];
   let buffer = "";
