@@ -25,52 +25,112 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let formData: FormData;
-  try {
-    formData = await req.formData();
-  } catch {
-    return Response.json({ error: "Invalid form data" }, { status: 400 });
-  }
+  let title: string | undefined;
+  let year: number | null = null;
+  let authors: string[] = [];
+  let venue: string | null = null;
+  let doi: string | null = null;
+  let abstract: string | null = null;
+  let buffer: Buffer;
+  let storedPath: string | null = null;
 
-  const file = formData.get("file") as File | null;
-  const title = (formData.get("title") as string | null)?.trim();
-  const year = formData.get("year") ? Number(formData.get("year")) : null;
-  const authors = formData.get("authors")
-    ? String(formData.get("authors"))
-        .split(",")
-        .map((a) => a.trim())
-        .filter(Boolean)
-    : [];
-  const venue = (formData.get("venue") as string | null)?.trim() ?? null;
-  const doi = (formData.get("doi") as string | null)?.trim() ?? null;
-  const abstract = (formData.get("abstract") as string | null)?.trim() ?? null;
+  const contentType = req.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    let body: {
+      storagePath?: string;
+      title?: string;
+      year?: string | number | null;
+      authors?: string;
+      venue?: string;
+      doi?: string;
+      abstract?: string;
+    };
+    try {
+      body = await req.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
 
-  if (!file || !title) {
-    return Response.json(
-      { error: "file and title are required" },
-      { status: 422 }
-    );
-  }
+    title = body.title?.trim();
+    year = body.year ? Number(body.year) : null;
+    authors = body.authors
+      ? String(body.authors)
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : [];
+    venue = body.venue?.trim() || null;
+    doi = body.doi?.trim() || null;
+    abstract = body.abstract?.trim() || null;
+    storedPath = body.storagePath?.trim() || null;
 
-  if (!file.name.toLowerCase().endsWith(".pdf")) {
-    return Response.json({ error: "Only PDF files are supported" }, { status: 422 });
-  }
+    if (!storedPath || !title) {
+      return Response.json(
+        { error: "storagePath and title are required" },
+        { status: 422 }
+      );
+    }
 
-  // ── Upload PDF to Supabase Storage ────────────────────────────────────────
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
-  const storagePath = `papers/${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
+    const { data: downloaded, error: dlError } = await supabase.storage
+      .from("rag-documents")
+      .download(storedPath);
 
-  const { error: uploadError } = await supabase.storage
-    .from("rag-documents")
-    .upload(storagePath, buffer, {
-      contentType: "application/pdf",
-      upsert: false,
-    });
+    if (dlError || !downloaded) {
+      return Response.json(
+        { error: `Failed to read uploaded PDF from storage: ${dlError?.message ?? "unknown error"}` },
+        { status: 500 }
+      );
+    }
 
-  if (uploadError) {
-    console.error("Storage upload error:", uploadError.message);
-    // Non-fatal — we can still index without storage
+    buffer = Buffer.from(await downloaded.arrayBuffer());
+  } else {
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return Response.json({ error: "Invalid form data" }, { status: 400 });
+    }
+
+    const file = formData.get("file") as File | null;
+    title = (formData.get("title") as string | null)?.trim();
+    year = formData.get("year") ? Number(formData.get("year")) : null;
+    authors = formData.get("authors")
+      ? String(formData.get("authors"))
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : [];
+    venue = (formData.get("venue") as string | null)?.trim() || null;
+    doi = (formData.get("doi") as string | null)?.trim() || null;
+    abstract = (formData.get("abstract") as string | null)?.trim() || null;
+
+    if (!file || !title) {
+      return Response.json(
+        { error: "file and title are required" },
+        { status: 422 }
+      );
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      return Response.json({ error: "Only PDF files are supported" }, { status: 422 });
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    buffer = Buffer.from(arrayBuffer);
+    const storagePath = `papers/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("rag-documents")
+      .upload(storagePath, buffer, {
+        contentType: "application/pdf",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.error("Storage upload error:", uploadError.message);
+    } else {
+      storedPath = storagePath;
+    }
   }
 
   // ── Insert document record ────────────────────────────────────────────────
@@ -83,7 +143,7 @@ export async function POST(req: NextRequest) {
       venue,
       doi,
       abstract,
-      file_path: uploadError ? null : storagePath,
+      file_path: storedPath,
       file_size: buffer.byteLength,
       status: "processing",
     })

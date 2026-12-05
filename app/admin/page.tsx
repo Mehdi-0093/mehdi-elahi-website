@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createClient } from "@/lib/supabase/client";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -137,14 +138,55 @@ export default function AdminPage() {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-    if (!fd.get("file")) { setUploadMsg("Select a PDF file."); return; }
+    const file = fd.get("file") as File | null;
+    if (!file || !file.size) { setUploadMsg("Select a PDF file."); return; }
     setUploading(true);
-    setUploadMsg("Extracting PDF text & saving chunks…");
+    setUploadMsg("Uploading PDF to storage…");
     try {
+      // 1. Get a signed upload URL so large PDFs (>4.5 MB) bypass Vercel's payload limit
+      const presignRes = await fetch("/api/documents/presign", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName: file.name }),
+      });
+      const presignJson = await presignRes.json() as {
+        ok?: boolean;
+        storagePath?: string;
+        token?: string;
+        error?: string;
+      };
+      if (!presignRes.ok || !presignJson.ok || !presignJson.storagePath || !presignJson.token) {
+        setUploadMsg(`Error: ${presignJson.error ?? "Could not start upload"}`);
+        return;
+      }
+
+      // 2. Upload PDF directly from browser to Supabase Storage (supports up to 50 MB)
+      const supabase = createClient();
+      const { error: storageErr } = await supabase.storage
+        .from("rag-documents")
+        .uploadToSignedUrl(presignJson.storagePath, presignJson.token, file, {
+          contentType: "application/pdf",
+        });
+
+      if (storageErr) {
+        setUploadMsg(`Storage upload failed: ${storageErr.message}`);
+        return;
+      }
+
+      // 3. Extract text & save chunks server-side (tiny JSON body)
+      setUploadMsg("Extracting PDF text & saving chunks…");
       const res = await fetch("/api/documents/upload", {
         method: "POST",
-        headers,
-        body: fd,
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: presignJson.storagePath,
+          title: String(fd.get("title") ?? ""),
+          authors: String(fd.get("authors") ?? ""),
+          year: String(fd.get("year") ?? ""),
+          venue: String(fd.get("venue") ?? ""),
+          doi: String(fd.get("doi") ?? ""),
+          abstract: String(fd.get("abstract") ?? ""),
+        }),
       });
       const rawText = await res.text();
       let json: { ok?: boolean; documentId?: string; chunks?: number; pages?: number; error?: string };
