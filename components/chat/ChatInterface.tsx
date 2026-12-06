@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
+import { BotBadge } from "./BotIcon";
 import type { ChatMessage as ChatMessageType, Source } from "./types";
 
 function generateId() {
@@ -93,7 +94,11 @@ export function ChatInterface({ apiUrl = "/api/chat", className = "", compact = 
           if (raw === "[DONE]") continue;
 
           let event: Record<string, unknown>;
-          try { event = JSON.parse(raw); } catch { continue; }
+          try {
+            event = JSON.parse(raw);
+          } catch {
+            continue;
+          }
 
           if (event.type === "sources") {
             pendingSources = event.sources as Source[];
@@ -154,30 +159,45 @@ export function ChatInterface({ apiUrl = "/api/chat", className = "", compact = 
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto">
         {isEmpty ? (
-          <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[8px] bg-[#d97757] text-white text-xl font-bold">
-              ME
-            </div>
-            <h2 className={`font-semibold text-[#141413] ${compact ? "text-base" : "text-lg"}`}>
-              Research Assistant
+          <div className={`flex h-full flex-col items-center justify-center text-center ${compact ? "px-4 py-3" : "px-6"}`}>
+            <BotBadge
+              size={compact ? 42 : 56}
+              className={`${compact ? "mb-2.5" : "mb-4"} drop-shadow-[0_4px_14px_rgba(56,189,248,0.45)]`}
+            />
+            <h2
+              className={`font-serif font-bold text-[var(--ink)] ${
+                compact ? "text-[15px]" : "text-lg"
+              }`}
+            >
+              MehdiBot <span className="font-normal text-[#94a3b8]">|</span> Ask Me Anything
             </h2>
-            <p className="mt-1 text-sm text-[#787670]">
-              Ask me anything about Dr. Elahi&apos;s research
+            <p className={`mt-1 text-[var(--muted)] ${compact ? "text-xs" : "text-sm"}`}>
+              Choose a topic below or ask me anything:
             </p>
-            {!compact && (
-              <div className="mt-6 grid gap-2 text-left">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => send(s)}
-                    className="cursor-pointer rounded-[8px] border border-[#e3dacc] bg-white px-4 py-2.5 text-left text-sm text-[#3d3d3a] transition-colors hover:border-[#d97757] hover:text-[#d97757]"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className={`w-full max-w-md grid gap-2 text-left ${compact ? "mt-3.5" : "mt-5"}`}>
+              {TOPICS.map((topic, idx) => (
+                <button
+                  key={topic.label}
+                  type="button"
+                  onClick={() => send(topic.prompt)}
+                  className={`group flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] bg-white text-left transition-colors hover:border-[var(--navy)] hover:bg-[var(--surface-soft)] ${
+                    compact ? "px-3 py-2" : "px-4 py-3"
+                  }`}
+                >
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-soft)] text-[11px] font-semibold text-[var(--navy)] group-hover:bg-[var(--navy)] group-hover:text-white transition-colors">
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`block font-medium text-[#1e293b] group-hover:text-[var(--navy)] ${compact ? "text-xs" : "text-sm"}`}>
+                      {topic.label}
+                    </span>
+                    <span className={`block text-[var(--muted)] ${compact ? "text-[11px]" : "text-xs mt-0.5"}`}>
+                      {topic.description}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="space-y-4 p-4">
@@ -190,19 +210,30 @@ export function ChatInterface({ apiUrl = "/api/chat", className = "", compact = 
       </div>
 
       {/* Input */}
-      <div className="shrink-0 border-t border-[#e8e6dc] p-3">
+      <div className="shrink-0 border-t border-[var(--border)] p-3">
         <ChatInput onSend={send} disabled={isLoading} />
-        <p className="mt-1.5 text-center text-[10px] text-[#b0aea5]">
-          Powered by RAG · Answers grounded in published research
+        <p className="mt-1.5 text-center text-[10px] text-[var(--subtle)]">
+          Powered by RAG · Answers grounded in Dr. Elahi&apos;s published research
         </p>
       </div>
     </div>
   );
 }
 
-const SUGGESTIONS = [
-  "What is SentinelEdge?",
-  "What are your contributions to hardware security?",
-  "Explain the CREO Edge Testbed.",
-  "Which papers have you published on Rowhammer attacks?",
+const TOPICS = [
+  {
+    label: "Research",
+    description: "Papers, hardware security, GPU/DRAM security & formal verification",
+    prompt: "Tell me about Mehdi's research, publications, and key hardware security projects.",
+  },
+  {
+    label: "My Role as HPC Engineer & Server Administrator",
+    description: "NVIDIA H100 GPU cluster, SLURM, Docker/Singularity & Linux servers",
+    prompt: "Tell me about Mehdi's role as an HPC Engineer and Server Administrator.",
+  },
+  {
+    label: "Hobbies",
+    description: "Personal interests outside of research & engineering",
+    prompt: "What are Mehdi's hobbies and personal interests?",
+  },
 ];
