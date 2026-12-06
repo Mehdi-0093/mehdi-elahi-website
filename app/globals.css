@@ -4,43 +4,43 @@
 html[data-theme="parchment"] {
   --nav-h: 4.25rem;
 
-  /* Default: Classic layout with Forest & Ivory palette */
-  --bg: #f7f4e9;
-  --nav-bg: rgba(247, 244, 233, 0.95);
-  --surface: #fcfaf3;
-  --surface-soft: #e6e8d9;
-  --badge-bg: #e6e8d9;
-  --ink: #0d2e13;
-  --body: #3a463b;
-  --muted: #656e64;
-  --subtle: #8b948a;
-  --border: #d5d7c8;
-  --border-strong: #b6bda8;
-  --divider: #e2e3d4;
-  --navy: #0d2e13;
-  --navy-hover: #174420;
-  --accent-trim: #52634e;
-  --accent-text: #4c5d49;
-  --link: #0d2e13;
+  /* Default: FLARE Paper Palette — Editorial Off-White, Charcoal Slate, Cool Lab Blue-Gray & FLARE Crimson */
+  --bg: #f9fafb;
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --surface: #ffffff;
+  --surface-soft: #eef2f6;
+  --badge-bg: #e7edf4;
+  --ink: #1b2129;
+  --body: #3c4652;
+  --muted: #636e7b;
+  --subtle: #8b95a1;
+  --border: #d8e0e8;
+  --border-strong: #bcc7d4;
+  --divider: #e6ecf2;
+  --navy: #1f2933;
+  --navy-hover: #b82222;
+  --accent-trim: #b82222;
+  --accent-text: #b82222;
+  --link: #b82222;
   --hero-wash-mobile: linear-gradient(
     90deg,
-    rgba(247, 244, 233, 0.97) 0%,
-    rgba(247, 244, 233, 0.9) 62%,
-    rgba(247, 244, 233, 0.45) 100%
+    rgba(249, 250, 251, 0.97) 0%,
+    rgba(249, 250, 251, 0.9) 62%,
+    rgba(249, 250, 251, 0.45) 100%
   );
   --hero-wash-desktop: linear-gradient(
     90deg,
-    #f7f4e9 0%,
-    #f7f4e9 42%,
-    rgba(247, 244, 233, 0.94) 51%,
-    rgba(247, 244, 233, 0.52) 59%,
-    rgba(247, 244, 233, 0.06) 66%,
-    rgba(247, 244, 233, 0) 72%
+    #f9fafb 0%,
+    #f9fafb 42%,
+    rgba(249, 250, 251, 0.94) 51%,
+    rgba(249, 250, 251, 0.52) 59%,
+    rgba(249, 250, 251, 0.06) 66%,
+    rgba(249, 250, 251, 0) 72%
   );
   --page-header-bg:
-    radial-gradient(ellipse 65% 80% at 85% 25%, rgba(82, 99, 78, 0.1), transparent 65%),
-    linear-gradient(180deg, #efeadd 0%, #f7f4e9 100%);
-  --about-bg: #f7f4e9;
+    radial-gradient(ellipse 65% 80% at 85% 25%, rgba(184, 34, 34, 0.06), transparent 65%),
+    linear-gradient(180deg, #eef2f6 0%, #f9fafb 100%);
+  --about-bg: #f9fafb;
 }
 
 html[data-theme="ice"] {
@@ -158,16 +158,12 @@ html:not([data-theme="forest"]) .forest-home {
   display: none;
 }
 
-/* Zero-flicker hero portrait swap for Classic (Forest & Ivory) */
-html[data-theme="parchment"] .hero-img-default,
-:root:not([data-theme]) .hero-img-default {
-  display: none;
-}
-html[data-theme]:not([data-theme="parchment"]) .hero-img-forest {
+/* Hero portrait selection: use default cool-slate CREO Lab portrait for FLARE palette */
+.hero-img-forest {
   display: none;
 }
 
-/* Soft sage-ivory pill styling for Classic (Forest & Ivory) research stack */
+/* Cool slate-blue pill styling matching FLARE paper diagrams */
 html[data-theme="parchment"] .hero-research-list,
 :root:not([data-theme]) .hero-research-list {
   display: flex;
@@ -177,26 +173,28 @@ html[data-theme="parchment"] .hero-research-list,
 html[data-theme="parchment"] .hero-research-item,
 :root:not([data-theme]) .hero-research-item {
   border-radius: 0.55rem;
-  border: 1px solid rgba(182, 189, 168, 0.7);
-  background: rgba(232, 234, 217, 0.82);
+  border: 1px solid rgba(188, 199, 212, 0.85);
+  background: rgba(238, 242, 246, 0.88);
   backdrop-filter: blur(4px);
   padding: 0.45rem 0.75rem;
-  box-shadow: 0 1px 2px rgba(13, 46, 19, 0.04);
+  box-shadow: 0 1px 2px rgba(27, 33, 41, 0.04);
 }
 html[data-theme="parchment"] .hero-research-icon,
 :root:not([data-theme]) .hero-research-icon {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
+  color: #b82222;
 }
 html[data-theme="parchment"] .hero-cv-btn,
 :root:not([data-theme]) .hero-cv-btn {
-  background: #f0efe0;
-  border-color: rgba(13, 46, 19, 0.42);
+  background: #ffffff;
+  border-color: #bcc7d4;
 }
 html[data-theme="parchment"] .hero-cv-btn:hover,
 :root:not([data-theme]) .hero-cv-btn:hover {
-  background: #e6e7d4;
+  background: #eef2f6;
+  border-color: #b82222;
 }
 
 .font-instrument {
