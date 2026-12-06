@@ -1,118 +1,142 @@
 import Image from "next/image";
-import { Download, Mail, ArrowRight } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
+import Link from "next/link";
+import {
+  Download,
+  ArrowRight,
+  Microscope,
+  ShieldCheck,
+  Layers,
+  Code2,
+  Cpu,
+  Brain,
+} from "lucide-react";
 import { profile } from "@/data/profile";
-import { socialIcons } from "@/components/icons";
+
+const researchBadges = [
+  { label: "HW Security", icon: ShieldCheck },
+  { label: "Architecture", icon: Layers },
+  { label: "Formal Verification", icon: Code2 },
+  { label: "Memory / GPU", icon: Cpu },
+  { label: "AI HW Systems", icon: Brain },
+] as const;
 
 export function Hero() {
   return (
-    <section id="top" className="relative bg-[#141413] text-[#faf9f5]">
-      <div className="mx-auto flex min-h-[82vh] w-full max-w-[1200px] flex-col justify-center px-6 pb-16 pt-[calc(var(--nav-h)+3rem)] sm:px-8 sm:pt-[calc(var(--nav-h)+4rem)]">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_380px] lg:gap-16 xl:gap-20">
+    <section
+      id="top"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] pt-[var(--nav-h)] transition-colors duration-250"
+    >
+      {/* Hero stage */}
+      <div className="relative mx-auto max-w-[1440px]">
+        {/* Architectural diagonal Collegiate Navy ribbon accent (top-left corner) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-20 hidden h-[260px] w-[72px] sm:block lg:h-[310px] lg:w-[88px]"
+        >
+          <svg
+            viewBox="0 0 88 310"
+            fill="none"
+            className="h-full w-full"
+            preserveAspectRatio="none"
+          >
+            <polygon points="0,0 74,0 0,275" style={{ fill: "var(--navy)" }} />
+            <line
+              x1="82"
+              y1="0"
+              x2="0"
+              y2="305"
+              style={{ stroke: "var(--accent-trim)" }}
+              strokeWidth="2"
+              strokeOpacity="0.85"
+            />
+          </svg>
+        </div>
 
-          {/* Left column — text content */}
-          <div>
-            {/* Availability — mono metadata label, pure text */}
-            <Reveal>
-              <span className="inline-flex items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#d1cfc5]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#d97757]" />
-                Open to 2026–2027 internships
-              </span>
-            </Reveal>
+        {/* Existing repo portrait & CREO Lab image blended cleanly into active palette */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image
+            src="/hero-bg.jpg"
+            alt={`${profile.name} at CREO Lab, NC A&T State University`}
+            fill
+            priority
+            className="hero-portrait-img hero-img-default object-cover object-[76%_12%] transition-[filter] duration-300 sm:object-[74%_12%] lg:object-[center_12%]"
+            sizes="100vw"
+          />
+          <Image
+            src="/hero-bg-forest.jpg"
+            alt={`${profile.name} at CREO Lab, NC A&T State University`}
+            fill
+            priority
+            className="hero-portrait-img hero-img-forest object-cover object-[76%_12%] transition-[filter] duration-300 sm:object-[74%_12%] lg:object-[center_12%]"
+            sizes="100vw"
+          />
+          <div className="hero-wash-mobile absolute inset-0 md:hidden" />
+          <div className="hero-wash-desktop absolute inset-0 hidden md:block" />
+        </div>
 
-            {/* Display headline — serif on dark surface */}
-            <Reveal delay={60}>
-              <h1 className="mt-6 font-serif text-[52px] font-normal leading-[1.04] text-[#faf9f5] sm:text-[72px] lg:text-[88px]">
-                {profile.name}
-              </h1>
-            </Reveal>
+        {/* Center-right clean 5-pillar research stack — sitting cleanly in the parchment transition to the LEFT of the portrait */}
+        <div
+          className="pointer-events-none absolute left-[45.5%] top-1/2 z-20 hidden -translate-y-1/2 lg:block xl:left-[47%]"
+          aria-label="Core research domains"
+        >
+          <ul className="hero-research-list w-[178px] divide-y divide-[var(--border-strong)]/80 xl:w-[192px]">
+            {researchBadges.map(({ label, icon: Icon }) => (
+              <li
+                key={label}
+                className="hero-research-item flex items-center gap-2.5 py-2.5 text-[12px] font-medium tracking-[-0.01em] text-[var(--navy)] xl:text-[12.5px]"
+              >
+                <span className="hero-research-icon grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[var(--border)] bg-white/90 text-[var(--navy)] shadow-2xs">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </span>
+                <span className="truncate">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-            {/* Role — mono metadata */}
-            <Reveal delay={120}>
-              <p className="mt-6 font-mono text-[12px] uppercase leading-[1.6] tracking-[0.1em] text-[#b0aea5]">
-                {profile.title}
-                <span className="mx-2 text-[#5e5d59]">/</span>
-                {profile.subtitle}
-              </p>
-            </Reveal>
+        {/* Foreground content */}
+        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 py-14 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
+          <div className="max-w-[445px] xl:max-w-[490px]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--accent-text)]">
+              Researcher &nbsp;·&nbsp; Engineer &nbsp;·&nbsp; Educator
+            </p>
 
-            {/* Tagline — body text on dark */}
-            <Reveal delay={180}>
-              <p className="mt-6 max-w-[540px] text-[18px] leading-[1.5] text-[#e8e6dc]">
-                {profile.tagline}
-              </p>
-            </Reveal>
+            <h1 className="mt-3.5 font-serif text-[46px] font-bold leading-[1.06] tracking-[-0.02em] text-[var(--ink)] sm:text-[56px] lg:text-[62px]">
+              {profile.name}
+            </h1>
 
-            {/* CTAs */}
-            <Reveal delay={240}>
-              <div className="mt-10 flex flex-wrap items-center gap-3">
-                <a
-                  href="#contact"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-none rounded-b-[8px] bg-[#d97757] px-6 py-3 font-sans text-[14px] font-medium text-[#faf9f5] transition-colors duration-200 hover:bg-[#c6613f]"
-                >
-                  <Mail className="h-4 w-4" />
-                  Get in touch
-                </a>
-                <a
-                  href={profile.cvPath}
-                  download
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-none border border-[#faf9f5]/40 px-6 py-3 font-sans text-[14px] font-medium text-[#faf9f5] transition-colors duration-200 hover:bg-[#faf9f5] hover:text-[#141413]"
-                >
-                  <Download className="h-4 w-4" />
-                  Download CV
-                </a>
-                <a
-                  href="#projects"
-                  className="group inline-flex cursor-pointer items-center gap-2 px-1 py-3 font-sans text-[14px] text-[#e8e6dc] underline-offset-4 transition-colors duration-200 hover:text-[#faf9f5] hover:underline"
-                >
-                  View projects
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </a>
-              </div>
-            </Reveal>
+            <p className="mt-3 text-[16.5px] font-semibold text-[var(--navy)] sm:text-[17.5px]">
+              Ph.D. Candidate · CREO Lab, NC A&amp;T State University
+            </p>
 
-            {/* Social links — text links */}
-            <Reveal delay={300}>
-              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2">
-                {profile.socials.map((s) => {
-                  const Icon = socialIcons[s.icon];
-                  const external = s.href.startsWith("http");
-                  return (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noopener noreferrer" : undefined}
-                      aria-label={s.label}
-                      className="inline-flex cursor-pointer items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] text-[#b0aea5] underline-offset-4 transition-colors duration-200 hover:text-[#faf9f5] hover:underline"
-                    >
-                      <Icon className="h-4 w-4" />
-                      <span className="hidden sm:inline">{s.handle}</span>
-                    </a>
-                  );
-                })}
-              </div>
-            </Reveal>
-          </div>
+            {/* Accent divider rule */}
+            <div className="mt-4 h-[2px] w-24 rounded-full bg-[var(--accent-trim)] transition-colors duration-250" aria-hidden="true" />
 
-          {/* Right column — cutout portrait on the dark surface */}
-          <Reveal delay={80} className="order-first lg:order-last">
-            <div className="mx-auto w-[240px] sm:w-[300px] lg:mx-0 lg:w-full">
-              <Image
-                src="/photo-cutout.png"
-                alt={`${profile.name} — portrait`}
-                width={1114}
-                height={1383}
-                priority
-                className="block w-full grayscale"
-                sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 380px"
-              />
-              <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-[#87867f] lg:text-left">
-                {profile.name}
-              </p>
+            <p className="mt-4 max-w-[435px] font-serif text-[16px] italic leading-[1.6] text-[var(--body)]">
+              Advancing secure, reliable, and intelligent computing systems from memory and
+              architecture to AI-driven hardware design.
+            </p>
+
+            {/* 2 Streamlined Primary CTA Buttons */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/research"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--navy)] px-5 py-2.5 font-sans text-[14px] font-medium text-white shadow-[0_4px_14px_rgba(19,42,74,0.22)] transition-colors duration-150 hover:bg-[var(--navy-hover)]"
+              >
+                <Microscope className="h-4 w-4" />
+                View Research
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={profile.cvPath}
+                download
+                className="hero-cv-btn inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-white px-5 py-2.5 font-sans text-[14px] font-medium text-[var(--ink)] shadow-xs transition-colors duration-150 hover:border-[var(--navy)] hover:bg-[var(--bg)]"
+              >
+                <Download className="h-4 w-4 text-[var(--navy)]" />
+                Download CV
+              </a>
             </div>
-          </Reveal>
-
+          </div>
         </div>
       </div>
     </section>

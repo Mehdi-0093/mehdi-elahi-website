@@ -1,69 +1,293 @@
 @import "tailwindcss";
 
-@theme inline {
-  /* Anthropic accent palette */
-  --color-clay: #d97757;
-  --color-ember: #c6613f;
-  --color-olive: #788c5d;
-  --color-sky: #6a9bcc;
-  --color-fig: #c46686;
-  --color-cactus: #bcd1ca;
+:root,
+html[data-theme="parchment"] {
+  --nav-h: 4.25rem;
 
-  /* Neutrals & surfaces */
-  --color-slate-dark: #141413;
-  --color-slate-medium: #3d3d3a;
-  --color-slate-light: #5e5d59;
-  --color-cloud-dark: #87867f;
-  --color-cloud-medium: #b0aea5;
-  --color-cloud-light: #d1cfc5;
-  --color-ivory-light: #faf9f5;
-  --color-ivory-medium: #f0eee6;
-  --color-ivory-dark: #e8e6dc;
-  --color-oat: #e3dacc;
-
-  /* Semantic aliases — kept so existing component classes still resolve */
-  --color-bg: #faf9f5;
-  --color-surface: #f0eee6;
-  --color-surface-2: #e3dacc;
-  --color-dark: #141413;
-  --color-ink: #141413;
-  --color-muted: #5e5d59;
-  --color-subtle: #87867f;
-  --color-border: #d1cfc5;
-  --color-border-strong: #141413;
-  --color-accent: #d97757;
-  --color-accent-hover: #c6613f;
-  --color-accent-soft: #e3dacc;
-
-  /* Fonts — sans for UI/light headlines, serif for dark display, mono for metadata */
-  --font-sans: var(--font-inter), "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "JetBrains Mono", monospace;
-
-  /* Typography scale */
-  --text-caption: 12px;
-  --text-body-sm: 15px;
-  --text-body: 16px;
-  --text-subheading: 18px;
-  --text-heading-sm: 20px;
-  --text-heading: 24px;
-  --text-heading-lg: 61px;
-  --text-display: 91px;
-
-  /* Shape — 0px buttons/badges (signature), 8px cards, 16px panels, 24px feature */
-  --radius-button: 0px;
-  --radius-card: 8px;
-  --radius-panel: 16px;
-  --radius-feature: 24px;
+  /* Default: Classic layout with Forest & Ivory palette */
+  --bg: #f7f4e9;
+  --nav-bg: rgba(247, 244, 233, 0.95);
+  --surface: #fcfaf3;
+  --surface-soft: #e6e8d9;
+  --badge-bg: #e6e8d9;
+  --ink: #0d2e13;
+  --body: #3a463b;
+  --muted: #656e64;
+  --subtle: #8b948a;
+  --border: #d5d7c8;
+  --border-strong: #b6bda8;
+  --divider: #e2e3d4;
+  --navy: #0d2e13;
+  --navy-hover: #174420;
+  --accent-trim: #52634e;
+  --accent-text: #4c5d49;
+  --link: #0d2e13;
+  --hero-wash-mobile: linear-gradient(
+    90deg,
+    rgba(247, 244, 233, 0.97) 0%,
+    rgba(247, 244, 233, 0.9) 62%,
+    rgba(247, 244, 233, 0.45) 100%
+  );
+  --hero-wash-desktop: linear-gradient(
+    90deg,
+    #f7f4e9 0%,
+    #f7f4e9 42%,
+    rgba(247, 244, 233, 0.94) 51%,
+    rgba(247, 244, 233, 0.52) 59%,
+    rgba(247, 244, 233, 0.06) 66%,
+    rgba(247, 244, 233, 0) 72%
+  );
+  --page-header-bg:
+    radial-gradient(ellipse 65% 80% at 85% 25%, rgba(82, 99, 78, 0.1), transparent 65%),
+    linear-gradient(180deg, #efeadd 0%, #f7f4e9 100%);
+  --about-bg: #f7f4e9;
 }
 
-:root {
-  --nav-h: 4rem;
+html[data-theme="ice"] {
+  /* Previous: Luminous Ice-Blue & Deep Academic Navy */
+  --bg: #f4f8fe;
+  --nav-bg: rgba(255, 255, 255, 0.93);
+  --surface: #ffffff;
+  --surface-soft: #edf4fc;
+  --badge-bg: #e8f1fb;
+  --ink: #0d1b2a;
+  --body: #334155;
+  --muted: #5b708b;
+  --subtle: #8fa3bc;
+  --border: #dce6f2;
+  --border-strong: #c5d6ea;
+  --divider: #e4edf7;
+  --navy: #12315b;
+  --navy-hover: #0c2342;
+  --accent-trim: #2563eb;
+  --accent-text: #12315b;
+  --link: #2563eb;
+  --hero-wash-mobile: linear-gradient(
+    90deg,
+    rgba(237, 244, 252, 0.96) 0%,
+    rgba(237, 244, 252, 0.85) 60%,
+    rgba(237, 244, 252, 0.3) 100%
+  );
+  --hero-wash-desktop: linear-gradient(
+    90deg,
+    #edf4fc 0%,
+    #edf4fc 38%,
+    rgba(237, 244, 252, 0.86) 49%,
+    rgba(237, 244, 252, 0.34) 58%,
+    rgba(237, 244, 252, 0) 68%
+  );
+  --page-header-bg:
+    radial-gradient(ellipse 70% 80% at 72% 35%, rgba(191, 219, 254, 0.42), transparent 65%),
+    radial-gradient(ellipse 55% 65% at 15% 20%, rgba(219, 234, 254, 0.5), transparent 65%),
+    linear-gradient(180deg, #edf4fc 0%, #f4f8fe 100%);
+  --about-bg: linear-gradient(135deg, #eaf3fc 0%, #f2f7fd 50%, #e4effb 100%);
+}
+
+html[data-theme="swiss"] {
+  /* Swiss Grid: Stark White, Jet Black & Vermilion Red */
+  --bg: #ffffff;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --surface: #ffffff;
+  --surface-soft: #f5f5f4;
+  --badge-bg: #f4f4f2;
+  --ink: #111111;
+  --body: #27272a;
+  --muted: #52525b;
+  --subtle: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #c4c4c8;
+  --divider: #e4e4e7;
+  --navy: #111111;
+  --navy-hover: #c8371d;
+  --accent-trim: #c8371d;
+  --accent-text: #c8371d;
+  --link: #c8371d;
+  --hero-wash-mobile: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.92) 62%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  --hero-wash-desktop: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff 42%,
+    rgba(255, 255, 255, 0.94) 52%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.05) 67%,
+    rgba(255, 255, 255, 0) 73%
+  );
+  --page-header-bg: linear-gradient(180deg, #fafaf9 0%, #ffffff 100%);
+  --about-bg: #ffffff;
+}
+
+html[data-theme="swiss"] .hero-portrait-img {
+  filter: grayscale(100%) contrast(1.06);
+}
+
+html[data-theme="forest"] {
+  /* Forest & Ivory Botanical Editorial: Bottle Forest Green, Warm Ivory & Sage */
+  --bg: #f5f0e4;
+  --nav-bg: rgba(245, 240, 228, 0.94);
+  --surface: #fbf8f1;
+  --surface-soft: #d7e1d6;
+  --badge-bg: #e1e4df;
+  --ink: #102e17;
+  --body: #3e4b40;
+  --muted: #6f756d;
+  --subtle: #8fa391;
+  --border: #bfc7b9;
+  --border-strong: #9fb09e;
+  --divider: #c3c9c2;
+  --navy: #0d2e13;
+  --navy-hover: #193f21;
+  --accent-trim: #52634e;
+  --accent-text: #52634e;
+  --link: #0d2e13;
+  --hero-wash-mobile: linear-gradient(90deg, #0d2e13, rgba(13, 46, 19, 0.7));
+  --hero-wash-desktop: linear-gradient(90deg, #0d2e13, rgba(13, 46, 19, 0));
+  --page-header-bg: linear-gradient(180deg, #ebe6d8 0%, #f5f0e4 100%);
+  --about-bg: #f5f0e4;
+}
+
+/* Zero-flicker Home layout switching between Classic/Ice/Swiss and Forest Botanical Editorial */
+html[data-theme="forest"] .classic-home {
+  display: none;
+}
+html:not([data-theme="forest"]) .forest-home {
+  display: none;
+}
+
+/* Zero-flicker hero portrait swap for Classic (Forest & Ivory) */
+html[data-theme="parchment"] .hero-img-default,
+:root:not([data-theme]) .hero-img-default {
+  display: none;
+}
+html[data-theme]:not([data-theme="parchment"]) .hero-img-forest {
+  display: none;
+}
+
+/* Soft sage-ivory pill styling for Classic (Forest & Ivory) research stack */
+html[data-theme="parchment"] .hero-research-list,
+:root:not([data-theme]) .hero-research-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+html[data-theme="parchment"] .hero-research-item,
+:root:not([data-theme]) .hero-research-item {
+  border-radius: 0.55rem;
+  border: 1px solid rgba(182, 189, 168, 0.7);
+  background: rgba(232, 234, 217, 0.82);
+  backdrop-filter: blur(4px);
+  padding: 0.45rem 0.75rem;
+  box-shadow: 0 1px 2px rgba(13, 46, 19, 0.04);
+}
+html[data-theme="parchment"] .hero-research-icon,
+:root:not([data-theme]) .hero-research-icon {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-theme="parchment"] .hero-cv-btn,
+:root:not([data-theme]) .hero-cv-btn {
+  background: #f0efe0;
+  border-color: rgba(13, 46, 19, 0.42);
+}
+html[data-theme="parchment"] .hero-cv-btn:hover,
+:root:not([data-theme]) .hero-cv-btn:hover {
+  background: #e6e7d4;
+}
+
+.font-instrument {
+  font-family: var(--font-instrument), Georgia, serif;
+}
+
+/* Forest hero animations */
+@keyframes forestPhotoIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes forestLineReveal {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes forestFadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+.forest-hero-photo {
+  opacity: 0;
+  transform: scale(1.04);
+  animation: forestPhotoIn 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.forest-line-1 {
+  transform: translateY(105%);
+  opacity: 0;
+  animation: forestLineReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+.forest-line-2 {
+  transform: translateY(105%);
+  opacity: 0;
+  animation: forestLineReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) 290ms forwards;
+}
+.forest-line-3 {
+  transform: translateY(105%);
+  opacity: 0;
+  animation: forestLineReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) 400ms forwards;
+}
+.forest-fade-bio {
+  opacity: 0;
+  animation: forestFadeIn 420ms ease 680ms forwards;
+}
+.forest-fade-rail {
+  opacity: 0;
+  animation: forestFadeIn 320ms ease 820ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forest-hero-photo,
+  .forest-line-1,
+  .forest-line-2,
+  .forest-line-3,
+  .forest-fade-bio,
+  .forest-fade-rail {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-dark: var(--navy-hover);
+  --color-gold: var(--accent-trim);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-soft);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "JetBrains Mono", monospace;
 }
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   html {
@@ -71,23 +295,22 @@
   }
 
   body {
-    background-color: var(--color-bg);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-sans);
+    transition: background-color 0.25s ease, color 0.25s ease;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Sans carries headlines on light (ivory) surfaces; serif is applied
-     selectively via font-serif inside the dark hero only. */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-sans);
     font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--color-slate-dark);
+    letter-spacing: -0.015em;
+    color: var(--ink);
   }
 
   section[id] {
@@ -95,23 +318,39 @@
   }
 
   ::selection {
-    background: var(--color-clay);
-    color: var(--color-ivory-light);
+    background: var(--navy);
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-clay);
+    outline: 2px solid var(--accent-trim);
     outline-offset: 2px;
   }
+}
+
+.bg-parchment-hero {
+  background: var(--page-header-bg);
+}
+
+.bg-about-surface {
+  background: var(--about-bg);
+}
+
+.hero-wash-mobile {
+  background: var(--hero-wash-mobile);
+}
+
+.hero-wash-desktop {
+  background: var(--hero-wash-desktop);
 }
 
 /* Scroll-reveal (driven by components/Reveal.tsx) */
 .reveal {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(8px);
   transition:
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 .reveal.is-visible {
