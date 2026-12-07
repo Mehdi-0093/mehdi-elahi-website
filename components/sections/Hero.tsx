@@ -13,11 +13,11 @@ import {
 import { profile } from "@/data/profile";
 
 const researchBadges = [
-  { label: "HW Security", icon: ShieldCheck },
-  { label: "Architecture", icon: Layers },
-  { label: "Formal Verification", icon: Code2 },
-  { label: "Memory / GPU", icon: Cpu },
-  { label: "AI HW Systems", icon: Brain },
+  { label: "Hardware Security", icon: ShieldCheck },
+  { label: "Computer Architecture", icon: Layers },
+  { label: "Agentic AI & EDA", icon: Brain },
+  { label: "RTL & Formal Verification", icon: Code2 },
+  { label: "Memory & GPU Systems", icon: Cpu },
 ] as const;
 
 export function Hero() {
@@ -52,34 +52,40 @@ export function Hero() {
           </svg>
         </div>
 
-        {/* Existing repo portrait & CREO Lab image blended cleanly into active palette */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Right-side cropped portrait & CREO Lab frame */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden md:w-[46%] lg:w-[42%] xl:w-[40%]">
           <Image
             src="/hero-bg.jpg"
             alt={`${profile.name} at CREO Lab, NC A&T State University`}
             fill
             priority
-            className="hero-portrait-img hero-img-default object-cover object-[76%_12%] transition-[filter] duration-300 sm:object-[74%_12%] lg:object-[center_12%]"
-            sizes="100vw"
+            unoptimized
+            className="hero-portrait-img hero-img-default object-cover object-[86%_6%] transition-[filter] duration-300 md:object-[100%_0%] md:scale-[1.12] md:origin-top-right"
           />
           <Image
             src="/hero-bg-forest.jpg"
             alt={`${profile.name} at CREO Lab, NC A&T State University`}
             fill
             priority
-            className="hero-portrait-img hero-img-forest object-cover object-[76%_12%] transition-[filter] duration-300 sm:object-[74%_12%] lg:object-[center_12%]"
-            sizes="100vw"
+            unoptimized
+            className="hero-portrait-img hero-img-forest object-cover object-[86%_6%] transition-[filter] duration-300 md:object-[100%_0%] md:scale-[1.12] md:origin-top-right"
           />
           <div className="hero-wash-mobile absolute inset-0 md:hidden" />
-          <div className="hero-wash-desktop absolute inset-0 hidden md:block" />
+          <div
+            className="absolute inset-0 hidden md:block"
+            style={{
+              background:
+                "linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 75%, transparent) 12%, transparent 28%)",
+            }}
+          />
         </div>
 
         {/* Center-right clean 5-pillar research stack — sitting cleanly in the parchment transition to the LEFT of the portrait */}
         <div
-          className="pointer-events-none absolute left-[45.5%] top-1/2 z-20 hidden -translate-y-1/2 lg:block xl:left-[47%]"
+          className="pointer-events-none absolute left-[43.5%] top-1/2 z-20 hidden -translate-y-1/2 lg:block xl:left-[44.5%]"
           aria-label="Core research domains"
         >
-          <ul className="hero-research-list w-[178px] divide-y divide-[var(--border-strong)]/80 xl:w-[192px]">
+          <ul className="hero-research-list w-[212px] divide-y divide-[var(--border-strong)]/80 xl:w-[226px]">
             {researchBadges.map(({ label, icon: Icon }) => (
               <li
                 key={label}
